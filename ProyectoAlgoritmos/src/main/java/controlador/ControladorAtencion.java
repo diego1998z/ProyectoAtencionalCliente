@@ -1,26 +1,44 @@
 package controlador;
-import logica.*;
-import modelo.Atencion;
+
 import conexionbasededatos.AtencionBD;
+import modelo.Atencion;
+import java.util.ArrayList;
 import java.util.List;
 
 public class ControladorAtencion {
-    private GestorAtenciones gestor = new GestorAtenciones();
 
-    public void registrarAtencion(Atencion a) {
-        gestor.insertar(a);
-        AtencionBD.registrarAtencion(a);
+    private List<Atencion> listaAtenciones; // lista temporal (RAM)
+
+    public ControladorAtencion() {
+        listaAtenciones = new ArrayList<>();
     }
 
-    public void mostrarLista() {
-        gestor.mostrar();
+    // ====== REGISTRAR ======
+    public void registrarAtencion(Atencion atencion) {
+        listaAtenciones.add(atencion);                // agrega a la lista temporal
+        AtencionBD.registrarAtencion(atencion);       // guarda en BD
     }
 
-    public void buscarPorCliente(String cliente) {
-        gestor.buscarPorCliente(cliente);
-    }
-
+    // ====== LISTAR DESDE BD ======
     public List<Atencion> listarDesdeBD() {
-        return AtencionBD.listarAtenciones();
+        listaAtenciones = AtencionBD.listarAtenciones();
+        return listaAtenciones;
+    }
+
+    // ====== ELIMINAR ======
+    public void eliminarAtencion(int id) {
+        // Elimina de la lista
+        listaAtenciones.removeIf(a -> a.getId() == id);
+        // Elimina de la base de datos
+        AtencionBD.eliminarAtencion(id);
+    }
+
+    // ====== ORDENAR POR CLIENTE ======
+    public void ordenarPorCliente() {
+        // simple burbuja o lambda
+        listaAtenciones.sort((a1, a2) -> a1.getCliente().compareToIgnoreCase(a2.getCliente()));
+    }
+    public void actualizarEstadoAtencion(int id, String nuevoEstado) {
+        AtencionBD.actualizarEstado(id, nuevoEstado);
     }
 }

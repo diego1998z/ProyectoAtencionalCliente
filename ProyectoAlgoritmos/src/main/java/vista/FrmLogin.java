@@ -50,10 +50,26 @@ public class FrmLogin extends JFrame {
 
         if (u != null) {
             JOptionPane.showMessageDialog(this, "Bienvenido, " + u.getNombre());
-            new FrmPrincipal(u.getRol()).setVisible(true);
-            dispose();
-        } else {
-            JOptionPane.showMessageDialog(this, "Usuario o clave incorrectos");
+
+            switch (u.getRol().toLowerCase()) {
+                case "admin":
+                    new FrmPrincipalAdmin().setVisible(true);
+                    break;
+
+                case "tecnico":
+                    new FrmPrincipalTecnico(u.getNombre()).setVisible(true);
+                    break;
+
+                case "soporte":
+                    new FrmPrincipalSoporte(u.getNombre()).setVisible(true);
+                    break;
+
+                default:
+                    JOptionPane.showMessageDialog(this, "Rol no reconocido.");
+                    return;
+            }
+
+            dispose(); // cerrar el login
         }
     }
 
