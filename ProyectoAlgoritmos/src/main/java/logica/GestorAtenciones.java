@@ -1,35 +1,57 @@
 package logica;
+
 import modelo.Atencion;
+import modelo.Cliente;
+import java.util.ArrayList;
+import java.util.List;
 
 public class GestorAtenciones {
-    private NodoLE inicio;
-    private NodoLE fin;
+    private List<Atencion> listaAtenciones;
 
-    public void insertar(Atencion dato) {
-        NodoLE nuevo = new NodoLE(dato);
-        if (inicio == null) {
-            inicio = fin = nuevo;
-        } else {
-            fin.setSiguiente(nuevo);
-            fin = nuevo;
-        }
+    public GestorAtenciones() {
+        listaAtenciones = new ArrayList<>();
     }
 
-    public void mostrar() {
-        NodoLE aux = inicio;
-        while (aux != null) {
-            System.out.println(aux.getDato());
-            aux = aux.getSiguiente();
-        }
+    // ===== AGREGAR UNA NUEVA ATENCIÓN =====
+    public void agregarAtencion(Atencion atencion) {
+        listaAtenciones.add(atencion);
     }
 
-    public void buscarPorCliente(String nombre) {
-        NodoLE aux = inicio;
-        while (aux != null) {
-            if (aux.getDato().getCliente().equalsIgnoreCase(nombre)) {
-                System.out.println("Encontrado: " + aux.getDato());
+    // ===== LISTAR TODAS LAS ATENCIONES =====
+    public List<Atencion> listarAtenciones() {
+        return listaAtenciones;
+    }
+
+    // ===== BUSCAR ATENCIONES POR NOMBRE DE CLIENTE =====
+    public List<Atencion> buscarPorCliente(String nombreCliente) {
+        List<Atencion> resultado = new ArrayList<>();
+        for (Atencion a : listaAtenciones) {
+            // ✅ Compara correctamente el nombre del cliente
+            if (a.getCliente() != null &&
+                    a.getCliente().getNombre().equalsIgnoreCase(nombreCliente)) {
+                resultado.add(a);
             }
-            aux = aux.getSiguiente();
         }
+        return resultado;
+    }
+
+    // ===== ELIMINAR ATENCIÓN POR ID =====
+    public void eliminarAtencionPorId(int id) {
+        listaAtenciones.removeIf(a -> a.getId() == id);
+    }
+
+    // ===== ACTUALIZAR ESTADO DE UNA ATENCIÓN =====
+    public void actualizarEstado(int id, String nuevoEstado) {
+        for (Atencion a : listaAtenciones) {
+            if (a.getId() == id) {
+                a.setEstado(nuevoEstado);
+                break;
+            }
+        }
+    }
+
+    // ===== OBTENER CANTIDAD TOTAL DE ATENCIONES =====
+    public int contarAtenciones() {
+        return listaAtenciones.size();
     }
 }

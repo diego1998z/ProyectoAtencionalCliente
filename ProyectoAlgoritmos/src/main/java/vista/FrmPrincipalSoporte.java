@@ -3,6 +3,7 @@ package vista;
 import javax.swing.*;
 import controlador.ControladorAtencion;
 import modelo.Atencion;
+import modelo.Cliente;
 
 public class FrmPrincipalSoporte extends JFrame {
     private JButton btnRegistrar;
@@ -60,20 +61,27 @@ public class FrmPrincipalSoporte extends JFrame {
         add(btnRegistrar);
 
         btnRegistrar.addActionListener(e -> {
-            String cliente = txtCliente.getText();
+            String nombreCliente = txtCliente.getText();
             String tecnico = txtTecnico.getText();
             String tipo = cbTipo.getSelectedItem().toString();
             String descripcion = txtDescripcion.getText();
             String fecha = txtFecha.getText();
 
-            if (cliente.isEmpty() || tecnico.isEmpty()) {
+            if (nombreCliente.isEmpty() || tecnico.isEmpty() || descripcion.isEmpty() || fecha.isEmpty()) {
                 JOptionPane.showMessageDialog(this, "Complete todos los campos obligatorios.");
                 return;
             }
 
+            // ✅ Crear el objeto Cliente
+            Cliente cliente = new Cliente(0, nombreCliente, "", "", "");
+
+            // ✅ Crear la atención con cliente como objeto
             Atencion a = new Atencion(0, cliente, tecnico, tipo, descripcion, fecha, "Pendiente");
+
             controlador.registrarAtencion(a);
             JOptionPane.showMessageDialog(this, "Atención registrada correctamente.");
+
+            // Limpiar campos
             txtCliente.setText("");
             txtTecnico.setText("");
             txtDescripcion.setText("");

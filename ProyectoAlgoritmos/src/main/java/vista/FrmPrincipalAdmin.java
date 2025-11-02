@@ -4,6 +4,7 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import controlador.ControladorAtencion;
 import modelo.Atencion;
+import modelo.Cliente;
 import java.awt.event.*;
 import java.util.List;
 
@@ -17,7 +18,7 @@ public class FrmPrincipalAdmin extends JFrame {
         controlador = new ControladorAtencion();
 
         setTitle("Panel Administrador - Tayka TI S.A.C.");
-        setSize(800, 500);
+        setSize(900, 500);
         setLayout(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
@@ -44,10 +45,10 @@ public class FrmPrincipalAdmin extends JFrame {
 
         // ===== TABLA =====
         modeloTabla = new DefaultTableModel();
-        modeloTabla.setColumnIdentifiers(new String[]{"ID", "Cliente", "Técnico", "Tipo", "Descripción", "Fecha"});
+        modeloTabla.setColumnIdentifiers(new String[]{"ID", "Cliente", "Técnico", "Tipo", "Descripción", "Fecha", "Estado"});
         tabla = new JTable(modeloTabla);
         JScrollPane scroll = new JScrollPane(tabla);
-        scroll.setBounds(30, 70, 740, 350);
+        scroll.setBounds(30, 70, 830, 350);
         add(scroll);
 
         // ===== EVENTOS =====
@@ -62,17 +63,22 @@ public class FrmPrincipalAdmin extends JFrame {
 
     // ====== FUNCIONES ======
 
-    // Registrar nueva atención (simulada)
+    // Registrar nueva atención
     private void registrarAtencion() {
-        String cliente = JOptionPane.showInputDialog("Nombre del cliente:");
+        String nombreCliente = JOptionPane.showInputDialog("Nombre del cliente:");
         String tecnico = JOptionPane.showInputDialog("Nombre del técnico:");
         String tipo = JOptionPane.showInputDialog("Tipo (Hardware, Red, Software):");
         String descripcion = JOptionPane.showInputDialog("Descripción del problema:");
         String fecha = JOptionPane.showInputDialog("Fecha (YYYY-MM-DD):");
 
-        if (cliente == null || tecnico == null) return;
+        if (nombreCliente == null || tecnico == null || tipo == null) return;
 
-        Atencion a = new Atencion(0, cliente, tecnico, tipo, descripcion, fecha);
+        // ✅ Crear objeto Cliente (aunque sea con datos mínimos)
+        Cliente cliente = new Cliente(0, nombreCliente, "", "", "");
+
+        // ✅ Crear objeto Atencion con cliente como objeto
+        Atencion a = new Atencion(0, cliente, tecnico, tipo, descripcion, fecha, "Pendiente");
+
         controlador.registrarAtencion(a);
         JOptionPane.showMessageDialog(this, "Atención registrada correctamente.");
         cargarTabla();
@@ -84,8 +90,13 @@ public class FrmPrincipalAdmin extends JFrame {
         List<Atencion> lista = controlador.listarDesdeBD();
         for (Atencion a : lista) {
             modeloTabla.addRow(new Object[]{
-                    a.getId(), a.getCliente(), a.getTecnico(),
-                    a.getTipo(), a.getDescripcion(), a.getFecha()
+                    a.getId(),
+                    a.getCliente() != null ? a.getCliente().getNombre() : "Sin cliente",
+                    a.getTecnico(),
+                    a.getTipo(),
+                    a.getDescripcion(),
+                    a.getFecha(),
+                    a.getEstado()
             });
         }
     }
@@ -109,16 +120,24 @@ public class FrmPrincipalAdmin extends JFrame {
         List<Atencion> lista = controlador.listarDesdeBD();
 
         if (filtro != null && !filtro.isEmpty()) {
-            lista.removeIf(a -> !a.getCliente().toLowerCase().contains(filtro.toLowerCase()));
+            lista.removeIf(a -> a.getCliente() == null || !a.getCliente().getNombre().toLowerCase().contains(filtro.toLowerCase()));
         }
 
-        lista.sort((a1, a2) -> a1.getCliente().compareToIgnoreCase(a2.getCliente()));
+        lista.sort((a1, a2) -> {
+            if (a1.getCliente() == null || a2.getCliente() == null) return 0;
+            return a1.getCliente().getNombre().compareToIgnoreCase(a2.getCliente().getNombre());
+        });
 
         modeloTabla.setRowCount(0);
         for (Atencion a : lista) {
             modeloTabla.addRow(new Object[]{
-                    a.getId(), a.getCliente(), a.getTecnico(),
-                    a.getTipo(), a.getDescripcion(), a.getFecha(), a.getEstado()
+                    a.getId(),
+                    a.getCliente() != null ? a.getCliente().getNombre() : "Sin cliente",
+                    a.getTecnico(),
+                    a.getTipo(),
+                    a.getDescripcion(),
+                    a.getFecha(),
+                    a.getEstado()
             });
         }
     }

@@ -8,46 +8,51 @@ import java.util.List;
 public class ControladorAtencion {
 
     private List<Atencion> listaAtenciones; // lista temporal (RAM)
+    private AtencionBD atencionBD;          // objeto de conexión a BD
 
     public ControladorAtencion() {
         listaAtenciones = new ArrayList<>();
+        atencionBD = new AtencionBD(); // ✅ instanciamos el acceso a la BD
     }
 
     // ====== REGISTRAR ======
     public void registrarAtencion(Atencion atencion) {
-        listaAtenciones.add(atencion);                // agrega a la lista temporal
-        AtencionBD.registrarAtencion(atencion);       // guarda en BD
+        listaAtenciones.add(atencion);
+        atencionBD.registrarAtencion(atencion); // ✅ ahora se llama con el objeto
     }
 
     // ====== LISTAR DESDE BD ======
     public List<Atencion> listarDesdeBD() {
-        listaAtenciones = AtencionBD.listarAtenciones();
+        listaAtenciones = atencionBD.listarAtenciones();
         return listaAtenciones;
     }
 
     // ====== ELIMINAR ======
     public void eliminarAtencion(int id) {
-        // Elimina de la lista
         listaAtenciones.removeIf(a -> a.getId() == id);
-        // Elimina de la base de datos
-        AtencionBD.eliminarAtencion(id);
+        atencionBD.eliminarAtencion(id);
     }
 
     // ====== ORDENAR POR CLIENTE ======
     public void ordenarPorCliente() {
-        // simple burbuja o lambda
-        listaAtenciones.sort((a1, a2) -> a1.getCliente().compareToIgnoreCase(a2.getCliente()));
-    }
-    public void actualizarEstadoAtencion(int id, String nuevoEstado) {
-        AtencionBD.actualizarEstado(id, nuevoEstado);
-    }
-    public List<Atencion> listarAtenciones() {
-        AtencionBD atencionBD = new AtencionBD();
-        return atencionBD.listarAtenciones();
-    }
-    public List<Atencion> listarPorTecnico(String tecnicoNombre) {
-        AtencionBD bd = new AtencionBD();
-        return bd.listarPorTecnico(tecnicoNombre);
+        listaAtenciones.sort((a1, a2) -> {
+            if (a1.getCliente() == null || a2.getCliente() == null) return 0;
+            return a1.getCliente().getNombre().compareToIgnoreCase(a2.getCliente().getNombre());
+        });
     }
 
+    // ====== ACTUALIZAR ESTADO ======
+    public void actualizarEstadoAtencion(int id, String nuevoEstado) {
+        atencionBD.actualizarEstadoAtencion(id, nuevoEstado);
+    }
+
+    // ====== LISTAR TODAS ======
+    public List<Atencion> listarAtenciones() {
+        return atencionBD.listarAtenciones();
+    }
+
+    // ====== LISTAR POR TÉCNICO ======
+    public List<Atencion> listarPorTecnico(String tecnicoNombre) {
+        return atencionBD.listarPorTecnico(tecnicoNombre);
+    }
 }
