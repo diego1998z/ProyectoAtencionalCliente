@@ -105,8 +105,22 @@ public class FrmPrincipalAdmin extends JFrame {
 
     // Ordenar por cliente
     private void ordenarPorCliente() {
-        controlador.ordenarPorCliente();
-        cargarTabla();
+        String filtro = JOptionPane.showInputDialog("Ingrese parte del nombre del cliente:");
+        List<Atencion> lista = controlador.listarDesdeBD();
+
+        if (filtro != null && !filtro.isEmpty()) {
+            lista.removeIf(a -> !a.getCliente().toLowerCase().contains(filtro.toLowerCase()));
+        }
+
+        lista.sort((a1, a2) -> a1.getCliente().compareToIgnoreCase(a2.getCliente()));
+
+        modeloTabla.setRowCount(0);
+        for (Atencion a : lista) {
+            modeloTabla.addRow(new Object[]{
+                    a.getId(), a.getCliente(), a.getTecnico(),
+                    a.getTipo(), a.getDescripcion(), a.getFecha(), a.getEstado()
+            });
+        }
     }
 
     // Generar reporte simple

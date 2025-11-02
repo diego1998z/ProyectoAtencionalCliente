@@ -1,5 +1,6 @@
 package conexionbasededatos;
 
+
 import modelo.Atencion;
 import java.sql.*;
 import java.util.ArrayList;
@@ -70,6 +71,30 @@ public class AtencionBD {
             System.out.println("Error al actualizar estado: " + e.getMessage());
         }
     }
+    public List<Atencion> listarPorTecnico(String tecnicoNombre) {
+        List<Atencion> lista = new ArrayList<>();
+        String sql = "SELECT * FROM tayka.atenciones WHERE tecnico = ?";
+        try (Connection con = ConexionBaseDeDatos.conectar();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, tecnicoNombre);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                lista.add(new Atencion(
+                        rs.getInt("id"),
+                        rs.getString("cliente"),
+                        rs.getString("tecnico"),
+                        rs.getString("tipo"),
+                        rs.getString("descripcion"),
+                        rs.getString("fecha"),
+                        rs.getString("estado")
+                ));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return lista;
+    }
+
 
 
 }

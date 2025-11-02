@@ -41,4 +41,13 @@ public class ControladorAtencion {
     public void actualizarEstadoAtencion(int id, String nuevoEstado) {
         AtencionBD.actualizarEstado(id, nuevoEstado);
     }
+    public List<Atencion> listarAtenciones() {
+        AtencionBD atencionBD = new AtencionBD();
+        return atencionBD.listarAtenciones();
+    }
+    public List<Atencion> listarPorTecnico(String tecnicoNombre) {
+        AtencionBD bd = new AtencionBD();
+        return bd.listarPorTecnico(tecnicoNombre);
+    }
+
 }
